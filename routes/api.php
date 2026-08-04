@@ -1,36 +1,38 @@
 <?php
 
+use App\Modules\Catalog\Controllers\ProductController;
+use App\Modules\Sales\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
+/*
+|--------------------------------------------------------------------------
+| API Routes — prefix: /api/v1
+|--------------------------------------------------------------------------
+| All routes here require auth:sanctum (Inertia session-based auth via
+| Sanctum stateful). Rate limits are configured in bootstrap/app.php.
+|--------------------------------------------------------------------------
+*/
 
-Route::apiResource('products', App\Http\Controllers\ProductController::class);
+Route::prefix('v1')->middleware(['auth:sanctum'])->group(function () {
 
-Route::apiResource('categories', App\Http\Controllers\CategoryController::class);
+    /*
+    |----------------------------------------------------------------------
+    | Catalog: Barcode lookup (for POS scanner)
+    | Rate limited: throttle:barcode-lookup (30/min per user)
+    |----------------------------------------------------------------------
+    */
+    Route::get('/products/lookup', [ProductController::class, 'lookup'])
+        ->middleware('throttle:barcode-lookup')
+        ->name('api.products.lookup');
 
-Route::apiResource('suppliers', App\Http\Controllers\SupplierController::class);
+    /*
+    |----------------------------------------------------------------------
+    | Sales: Checkout (from POS page)
+    | Rate limited: throttle:checkout (10/min per user)
+    |----------------------------------------------------------------------
+    */
+    Route::post('/transactions', [TransactionController::class, 'store'])
+        ->middleware('throttle:checkout')
+        ->name('api.transactions.store');
 
-Route::apiResource('transactions', App\Http\Controllers\TransactionController::class);
-
-Route::apiResource('stock-logs', App\Http\Controllers\StockLogController::class);
-
-
-Route::apiResource('products', App\Http\Controllers\ProductController::class);
-
-Route::apiResource('categories', App\Http\Controllers\CategoryController::class);
-
-Route::apiResource('suppliers', App\Http\Controllers\SupplierController::class);
-
-Route::apiResource('transactions', App\Http\Controllers\TransactionController::class);
-
-Route::apiResource('stock-logs', App\Http\Controllers\StockLogController::class);
-
-
-Route::apiResource('products', App\Http\Controllers\ProductController::class);
-
-Route::apiResource('categories', App\Http\Controllers\CategoryController::class);
-
-Route::apiResource('suppliers', App\Http\Controllers\SupplierController::class);
-
-Route::apiResource('transactions', App\Http\Controllers\TransactionController::class);
-
-Route::apiResource('stock-logs', App\Http\Controllers\StockLogController::class);
+});

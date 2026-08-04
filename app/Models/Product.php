@@ -5,38 +5,37 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
+    /** @var list<string> */
     protected $fillable = [
-        'barcode',
-        'nama_barang',
         'category_id',
-        'supplier_id',
-        'harga_beli',
-        'harga_jual',
-        'stok',
-        'garansi_bulan',
+        'name',
+        'sku',
+        'barcode',
+        'barcode_type',
+        'purchase_price',
+        'sell_price',
+        'stock',
+        'unit',
+        'low_stock_threshold',
+        'image_path',
+        'is_active',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    /** @return array<string, string> */
     protected function casts(): array
     {
         return [
-            'id' => 'integer',
-            'category_id' => 'integer',
-            'supplier_id' => 'integer',
+            'purchase_price'     => 'decimal:2',
+            'sell_price'         => 'decimal:2',
+            'stock'              => 'integer',
+            'low_stock_threshold'=> 'integer',
+            'is_active'          => 'boolean',
         ];
     }
 
@@ -45,8 +44,23 @@ class Product extends Model
         return $this->belongsTo(Category::class);
     }
 
-    public function supplier(): BelongsTo
+    public function transactionItems(): HasMany
     {
-        return $this->belongsTo(Supplier::class);
+        return $this->hasMany(TransactionItem::class);
+    }
+
+    public function stockMovements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class);
+    }
+
+    public function isLowStock(): bool
+    {
+        return $this->stock > 0 && $this->stock <= $this->low_stock_threshold;
+    }
+
+    public function isOutOfStock(): bool
+    {
+        return $this->stock === 0;
     }
 }
